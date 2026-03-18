@@ -9,6 +9,27 @@ function isVisible(el) {
   return rect.width > 0 && rect.height > 0;
 }
 
+function pressEnter(el) {
+  const eventInit = {
+    bubbles: true,
+    cancelable: true,
+    key: 'Enter',
+    code: 'Enter',
+    keyCode: 13,
+    which: 13
+  };
+  el.dispatchEvent(new KeyboardEvent('keydown', eventInit));
+  el.dispatchEvent(new KeyboardEvent('keypress', eventInit));
+  el.dispatchEvent(new KeyboardEvent('keyup', eventInit));
+}
+
+async function maybeSubmit(el) {
+  const { autoSubmit } = await chrome.storage.sync.get({ autoSubmit: false });
+  if (!autoSubmit) return;
+  await sleep(100);
+  pressEnter(el);
+}
+
 async function waitForInput(selectors, timeout = 20000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
@@ -81,9 +102,9 @@ const CLAUDE_SELECTORS = [
   'textarea'
 ];
 
-const GEMINI_SELECTORS = [
-  'rich-textarea .ql-editor',
-  'div.ql-editor[contenteditable="true"]',
+const CHATGPT_SELECTORS = [
+  'textarea#prompt-textarea',
+  'div[contenteditable="true"][data-testid="prompt-textarea"]',
   'div[contenteditable="true"][aria-label]',
   'div[contenteditable="true"]',
   'textarea',
@@ -102,18 +123,20 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (!inputEl) return;
       await sleep(300);
       await setInputText(inputEl, message.query);
+      await maybeSubmit(inputEl);
     })();
   }
 
-  if (message.type === 'GEMINI_QUERY') {
-    console.log('[Search] Gemini message received:', message.query.substring(0, 40));
+  if (message.type === 'CHATGPT_QUERY') {
+    console.log('[Search] ChatGPT message received:', message.query.substring(0, 40));
     sendResponse({ ok: true });
 
     (async () => {
-      const inputEl = await waitForInput(GEMINI_SELECTORS);
+      const inputEl = await waitForInput(CHATGPT_SELECTORS);
       if (!inputEl) return;
       await sleep(300);
       await setInputText(inputEl, message.query);
+      await maybeSubmit(inputEl);
     })();
   }
 });

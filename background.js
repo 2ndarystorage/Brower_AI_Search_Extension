@@ -4,15 +4,15 @@ const pendingQueryByTarget = new Map();
 const TARGETS = {
   CLAUDE: {
     id: "searchWithClaude",
-    title: 'Claude検索',
+    title: 'Claudeで検索',
     url: "https://claude.ai/new",
     messageType: "CLAUDE_QUERY"
   },
-  GEMINI: {
-    id: "searchWithGemini",
-    title: 'Gemini検索',
-    url: "https://gemini.google.com/app",
-    messageType: "GEMINI_QUERY"
+  CHATGPT: {
+    id: "searchWithChatGPT",
+    title: 'ChatGPTで検索',
+    url: "https://chatgpt.com/",
+    messageType: "CHATGPT_QUERY"
   }
 };
 
@@ -24,8 +24,8 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 
   chrome.contextMenus.create({
-    id: TARGETS.GEMINI.id,
-    title: TARGETS.GEMINI.title,
+    id: TARGETS.CHATGPT.id,
+    title: TARGETS.CHATGPT.title,
     contexts: ["selection"]
   });
 });
